@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <!-- Link to External CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase Compat Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore-compat.js"></script>
+    <style>
+        /* Enhanced Styles for Improved UI/UX */
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .sidebar-title h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-links li {
+            margin: 15px 0;
+        }
+
+        .nav-links a {
+            color: #ecf0f1;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: #34495e;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            background-color: #fff;
+            box-sizing: border-box;
+            position: relative;
+            padding-bottom: 60px; /* To prevent content from being hidden behind the footer */
+        }
+
+        .banner {
+            width: 100%;
+            height: 200px;
+            background-image: url('train-banner.jpg'); /* Ensure this image exists in your project */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 50px;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px #000;
+            border-radius: 10px;
+        }
+
+        .content-header h1 {
+            text-align: center;
+            margin: 20px 0;
+            color: #2c3e50;
+        }
+
+        .welcome-section p {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #333;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .services {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .service-card {
+            width: 250px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            padding: 20px;
+            margin: 10px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .service-card h3 {
+            margin: 15px 0;
+            color: #2c3e50;
+        }
+
+        .quick-links {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .quick-link-card {
+            width: 300px;
+            padding: 20px;
+            background-color: #f1c40f;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        .quick-link-card:hover {
+            background-color: #f39c12;
+        }
+
+        .quick-link-card h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .quick-link-card a {
+            display: inline-block;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-decoration: none;
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .quick-link-card a:hover {
+            background-color: #bdc3c7;
+            color: #2c3e50;
+        }
+
+        /* Forms and Tables */
+        .form-section input, .form-section select, .form-section button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .form-section button {
+            background-color: #2ecc71;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .form-section button:hover {
+            background-color: #27ae60;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #bdc3c7;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f39c12;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* Modals */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto; 
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%; 
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+        }
+
+        .modal-form input, .modal-form button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .modal-form button {
+            background-color: #2980b9;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .modal-form button:hover {
+            background-color: #1c5980;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .services, .quick-links {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .service-card, .quick-link-card {
+                width: 80%;
+            }
+
+            .modal-content {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-title">
+                <h2>User Menu</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" id="dashboardLink" class="active">Dashboard</a></li>
+                <li><a href="#" id="searchTrainLink">Search Trains</a></li>
+                <li><a href="#" id="bookingsLink">Bookings</a></li>
+                <li><a href="#" id="profileLink">Profile</a></li>
+                <li><a href="#" id="logoutLink">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div id="dashboardSection">
+                <div class="banner">
+                    Welcome to E-Trains
+                </div>
+
+                <header class="content-header">
+                    <h1>Welcome to E-Trains, Your Travel Partner</h1>
+                </header>
+                <div class="welcome-section">
+                    <p>
+                        E-Trains offers a seamless experience for travelers, providing easy access to trains across the country. Book your train tickets online, check seat availability, and manage your travel history all in one place. Our user-friendly platform is designed to give you all the information you need to make your journey hassle-free.
+                    </p>
+                </div>
+
+                <!-- Services Section -->
+                <div class="services">
+                    <div class="service-card" id="availability-card">
+                        <img src="https://static.vecteezy.com/system/resources/previews/035/764/899/original/vintage-hand-drawn-illustration-of-old-steam-train-logo-design-vector.jpg" alt="Train Availability">
+                        <h3>Search Train</h3>
+                    </div>
+                    <div class="service-card">
+                        <img src="https://cdn-icons-png.freepik.com/512/14023/14023262.png" alt="Book Tickets">
+                        <h3>Booking</h3>
+                    </div>
+                    <div class="service-card">
+                        <img src="https://w7.pngwing.com/pngs/798/436/png-transparent-computer-icons-user-profile-avatar-profile-heroes-black-profile-thumbnail.png" alt="Profile">
+                        <h3>Profile</h3>
+                    </div>
+                </div>
+
+                <!-- Quick Links Section -->
+                <div class="quick-links">
+                    <div class="quick-link-card">
+                        <h3>Find Trains</h3>
+                        <a href="#" id="searchTrainLink">Search Now</a>
+                    </div>
+                    <div class="quick-link-card">
+                        <h3>Check Seat Availability</h3>
+                        <a href="#" id="bookingsLink">Check Now</a>
+                    </div>
+                    <div class="quick-link-card">
+                        <h3>See Profile</h3>
+                        <a href="#" id="profileLink">See Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Trains Section -->
+            <div id="searchTrainsSection" style="display: none;">
+                <div class="content-header">
+                    <h1>Search for Trains</h1>
+                </div>
+                <div class="form-section">
+                    <input type="text" id="user-source" placeholder="Source" required>
+                    <input type="text" id="user-destination" placeholder="Destination" required>
+                    <input type="date" id="travelDate" required>
+                    <button id="searchTrainBtn">Search</button>
+                </div>
+                <div class="train-section" id="trainList">
+                    <!-- Train list will appear here -->
+                </div>
+            </div>
+
+            <!-- Bookings Section -->
+            <div id="bookingsSection" style="display: none;">
+                <div class="content-header">
+                    <h1>Your Bookings</h1>
+                </div>
+                <div class="booking-section" id="userBookingsList">
+                    <!-- Booking list will appear here -->
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profileSection" style="display: none;">
+                <div class="content-header">
+                    <h1>User Profile</h1>
+                </div>
+                <div class="profile-section" id="userProfile">
+                    <!-- User profile will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Train Ticket Booking System</p>
+    </footer>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeEditProfileModal">&times;</span>
+            <h2>Edit Profile</h2>
+            <form id="editProfileForm" class="modal-form">
+                <input type="text" id="editName" placeholder="Name" required>
+                <input type="email" id="editEmail" placeholder="Email" required>
+                <input type="text" id="editPhone" placeholder="Phone" required>
+                <button type="submit">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase and Functionality Scripts -->
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCT8Bi-r7VG_8xDQaw9sOXXnvk5iw_I9wM",
+            authDomain: "ticket-71b1c.firebaseapp.com",
+            projectId: "ticket-71b1c",
+            storageBucket: "ticket-71b1c.appspot.com",
+            messagingSenderId: "729775057441",
+            appId: "1:729775057441:web:b6765544ad60a93985d160",
+            measurementId: "G-ZWQF16RDVF"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM Elements
+        const dashboardLink = document.getElementById('dashboardLink');
+        const searchTrainLink = document.getElementById('searchTrainLink');
+        const bookingsLink = document.getElementById('bookingsLink');
+        const profileLink = document.getElementById('profileLink');
+        const logoutLink = document.getElementById('logoutLink');
+
+        const dashboardSection = document.getElementById('dashboardSection');
+        const searchTrainsSection = document.getElementById('searchTrainsSection');
+        const bookingsSection = document.getElementById('bookingsSection');
+        const profileSection = document.getElementById('profileSection');
+
+        const searchTrainBtn = document.getElementById('searchTrainBtn');
+        const trainList = document.getElementById('trainList');
+        const userBookingsList = document.getElementById('userBookingsList');
+        const userProfile = document.getElementById('userProfile');
+
+        // Profile Modal Elements
+        const editProfileModal = document.getElementById('editProfileModal');
+        const closeEditProfileModal = document.getElementById('closeEditProfileModal');
+        const editProfileForm = document.getElementById('editProfileForm');
+        const editName = document.getElementById('editName');
+        const editEmail = document.getElementById('editEmail');
+        const editPhone = document.getElementById('editPhone');
+
+        // User Data
+        let currentUser = null;
+
+        // Authentication State Listener
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                currentUser = user;
+                showSection('dashboard');
+                displayUserProfile();
+                displayUserBookings();
+            } else {
+                // Redirect to login page if not authenticated
+                window.location = 'login.html';
+            }
+        });
+
+        // Section Toggling Function
+        function showSection(section) {
+            // Hide all sections
+            dashboardSection.style.display = 'none';
+            searchTrainsSection.style.display = 'none';
+            bookingsSection.style.display = 'none';
+            profileSection.style.display = 'none';
+
+            // Remove active class from all links
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show the selected section and add active class to the corresponding link
+            switch(section) {
+                case 'dashboard':
+                    dashboardSection.style.display = 'block';
+                    dashboardLink.classList.add('active');
+                    break;
+                case 'searchTrains':
+                    searchTrainsSection.style.display = 'block';
+                    searchTrainLink.classList.add('active');
+                    break;
+                case 'bookings':
+                    bookingsSection.style.display = 'block';
+                    bookingsLink.classList.add('active');
+                    break;
+                case 'profile':
+                    profileSection.style.display = 'block';
+                    profileLink.classList.add('active');
+                    break;
+                default:
+                    dashboardSection.style.display = 'block';
+                    dashboardLink.classList.add('active');
+            }
+        }
+
+        // Event Listeners for Navigation Links
+        dashboardLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('dashboard');
+        });
+
+        searchTrainLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('searchTrains');
+        });
+
+        bookingsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('bookings');
+            displayUserBookings();
+        });
+
+        profileLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('profile');
+            displayUserProfile();
+        });
+
+        logoutLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            auth.signOut().then(() => {
+                alert('Logged out successfully.');
+                window.location = 'login.html';
+            }).catch(error => {
+                console.error('Logout Error:', error);
+                alert('Failed to logout. Please try again.');
+            });
+        });
+
+        // Search Train Functionality
+        searchTrainBtn.addEventListener('click', async () => {
+            const source = document.getElementById('user-source').value.trim();
+            const destination = document.getElementById('user-destination').value.trim();
+            const travelDate = document.getElementById('travelDate').value;
+
+            if (!source || !destination || !travelDate) {
+                alert('Please fill in all search fields.');
+                return;
+            }
+
+            try {
+                // Query Firestore for trains matching the criteria
+                const trainsSnapshot = await db.collection('trains')
+                    .where('source', '==', source)
+                    .where('destination', '==', destination)
+                    .where('departureDate', '==', travelDate)
+                    .get();
+
+                displaySearchResults(trainsSnapshot);
+            } catch (error) {
+                console.error('Error searching trains:', error);
+                alert('Failed to search trains. Please try again.');
+            }
+        });
+
+        // Function to Display Search Results
+        function displaySearchResults(snapshot) {
+            trainList.innerHTML = ''; // Clear previous results
+
+            if (snapshot.empty) {
+                trainList.innerHTML = '<p>No trains found for the selected route and date.</p>';
+                return;
+            }
+
+            // Create a table to display trains
+            const table = document.createElement('table');
+            const headerRow = document.createElement('tr');
+            headerRow.innerHTML = `
+                <th>Train Name</th>
+                <th>Departure Time</th>
+                <th>Arrival Time</th>
+                <th>Available Seats</th>
+                <th>Action</th>
+            `;
+            table.appendChild(headerRow);
+
+            snapshot.forEach(doc => {
+                const train = doc.data();
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${train.trainName}</td>
+                    <td>${train.departureTime}</td>
+                    <td>${train.arrivalTime}</td>
+                    <td>${train.availableSeats}</td>
+                    <td><button class="book-btn" data-train-id="${doc.id}">Book</button></td>
+                `;
+                table.appendChild(row);
+            });
+
+            trainList.appendChild(table);
+
+            // Add Event Listeners to Book Buttons
+            document.querySelectorAll('.book-btn').forEach(button => {
+                button.addEventListener('click', bookTrain);
+            });
+        }
+
+        // Function to Book a Train
+        async function bookTrain(event) {
+            const trainId = event.target.getAttribute('data-train-id');
+            const travelDate = document.getElementById('travelDate').value;
+
+            try {
+                const trainDoc = await db.collection('trains').doc(trainId).get();
+                if (!trainDoc.exists) {
+                    alert('Train not found.');
+                    return;
+                }
+
+                const trainData = trainDoc.data();
+
+                if (trainData.availableSeats <= 0) {
+                    alert('No seats available on this train.');
+                    return;
+                }
+
+                // Create a new booking
+                await db.collection('bookings').add({
+                    userId: currentUser.uid,
+                    trainId: trainId,
+                    trainName: trainData.trainName,
+                    source: trainData.source,
+                    destination: trainData.destination,
+                    departureTime: trainData.departureTime,
+                    arrivalTime: trainData.arrivalTime,
+                    travelDate: travelDate,
+                    bookingDate: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                // Decrement available seats
+                await db.collection('trains').doc(trainId).update({
+                    availableSeats: firebase.firestore.FieldValue.increment(-1)
+                });
+
+                alert('Train booked successfully!');
+                displayUserBookings();
+            } catch (error) {
+                console.error('Error booking train:', error);
+                alert('Failed to book train. Please try again.');
+            }
+        }
+
+        // Display User Bookings
+        async function displayUserBookings() {
+            userBookingsList.innerHTML = ''; // Clear previous bookings
+
+            try {
+                const bookingsSnapshot = await db.collection('bookings')
+                    .where('userId', '==', currentUser.uid)
+                    .orderBy('bookingDate', 'desc')
+                    .get();
+
+                if (bookingsSnapshot.empty) {
+                    userBookingsList.innerHTML = '<p>No bookings found.</p>';
+                    return;
+                }
+
+                // Create a table to display bookings
+                const table = document.createElement('table');
+                const headerRow = document.createElement('tr');
+                headerRow.innerHTML = `
+                    <th>Train Name</th>
+                    <th>Source</th>
+                    <th>Destination</th>
+                    <th>Departure Time</th>
+                    <th>Arrival Time</th>
+                    <th>Travel Date</th>
+                    <th>Booking Date</th>
+                    <th>Action</th>
+                `;
+                table.appendChild(headerRow);
+
+                bookingsSnapshot.forEach(doc => {
+                    const booking = doc.data();
+                    const bookingDate = booking.bookingDate ? booking.bookingDate.toDate().toLocaleString() : 'N/A';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${booking.trainName}</td>
+                        <td>${booking.source}</td>
+                        <td>${booking.destination}</td>
+                        <td>${booking.departureTime}</td>
+                        <td>${booking.arrivalTime}</td>
+                        <td>${booking.travelDate}</td>
+                        <td>${bookingDate}</td>
+                        <td><button class="cancel-btn" data-booking-id="${doc.id}" data-train-id="${booking.trainId}">Cancel</button></td>
+                    `;
+                    table.appendChild(row);
+                });
+
+                userBookingsList.appendChild(table);
+
+                // Add Event Listeners to Cancel Buttons
+                document.querySelectorAll('.cancel-btn').forEach(button => {
+                    button.addEventListener('click', cancelBooking);
+                });
+
+            } catch (error) {
+                console.error('Error fetching bookings:', error);
+                userBookingsList.innerHTML = '<p>Error fetching bookings. Please try again later.</p>';
+            }
+        }
+
+        // Function to Cancel a Booking
+        async function cancelBooking(event) {
+            const bookingId = event.target.getAttribute('data-booking-id');
+            const trainId = event.target.getAttribute('data-train-id');
+
+            const confirmCancel = confirm('Are you sure you want to cancel this booking?');
+            if (!confirmCancel) return;
+
+            try {
+                // Delete the booking
+                await db.collection('bookings').doc(bookingId).delete();
+
+                // Increment available seats in the train document
+                await db.collection('trains').doc(trainId).update({
+                    availableSeats: firebase.firestore.FieldValue.increment(1)
+                });
+
+                alert('Booking cancelled successfully.');
+                displayUserBookings();
+            } catch (error) {
+                console.error('Error cancelling booking:', error);
+                alert('Failed to cancel booking. Please try again.');
+            }
+        }
+
+        // Display User Profile
+        async function displayUserProfile() {
+            userProfile.innerHTML = '<p>Loading profile...</p>';
+
+            try {
+                const userDoc = await db.collection('users').doc(currentUser.uid).get();
+                if (!userDoc.exists) {
+                    userProfile.innerHTML = '<p>User profile not found.</p>';
+                    return;
+                }
+
+                const userData = userDoc.data();
+                userProfile.innerHTML = `
+                    <p><strong>Name:</strong> ${userData.name}</p>
+                    <p><strong>Email:</strong> ${userData.email}</p>
+                    <p><strong>Phone:</strong> ${userData.phone}</p>
+                    <button id="editProfileBtn">Edit Profile</button>
+                `;
+
+                // Add Event Listener to Edit Profile Button
+                document.getElementById('editProfileBtn').addEventListener('click', () => {
+                    openEditProfileModal(userData);
+                });
+
+            } catch (error) {
+                console.error('Error fetching user profile:', error);
+                userProfile.innerHTML = '<p>Error fetching profile. Please try again later.</p>';
+            }
+        }
+
+        // Open Edit Profile Modal
+        function openEditProfileModal(userData) {
+            editName.value = userData.name;
+            editEmail.value = userData.email;
+            editPhone.value = userData.phone;
+            editProfileModal.style.display = 'block';
+        }
+
+        // Close Edit Profile Modal
+        closeEditProfileModal.addEventListener('click', () => {
+            editProfileModal.style.display = 'none';
+        });
+
+        // Handle Edit Profile Form Submission
+        editProfileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const updatedName = editName.value.trim();
+            const updatedEmail = editEmail.value.trim();
+            const updatedPhone = editPhone.value.trim();
+
+            if (!updatedName || !updatedEmail || !updatedPhone) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            try {
+                // Update Firebase Authentication Email if changed
+                if (updatedEmail !== currentUser.email) {
+                    await currentUser.updateEmail(updatedEmail);
+                }
+
+                // Update Firestore User Document
+                await db.collection('users').doc(currentUser.uid).update({
+                    name: updatedName,
+                    email: updatedEmail,
+                    phone: updatedPhone
+                });
+
+                alert('Profile updated successfully.');
+                editProfileModal.style.display = 'none';
+                displayUserProfile();
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert('Failed to update profile. Please ensure your email is valid and try again.');
+            }
+        });
+
+        // Close Modals When Clicking Outside
+        window.onclick = function(event) {
+            if (event.target == editProfileModal) {
+                editProfileModal.style.display = 'none';
+            }
+        }
+
+        // Initial Section Display
+        window.onload = function() {
+            // The authentication listener will handle the initial display
+        };
+    </script>
+</body>
+</html>

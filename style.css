@@ -1,0 +1,100 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f4f4f4;
+}
+
+.layout, .admin-layout {
+    display: flex;
+}
+
+.sidebar, .admin-sidebar {
+    width: 250px;
+    background-color: #2c3e50;
+    color: white;
+    height: 100vh;
+    padding: 20px;
+}
+
+.sidebar-title, h2 {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.nav-links, .admin-nav-links {
+    list-style-type: none;
+    padding: 0;
+}
+
+.nav-links li, .admin-nav-links li {
+    margin: 20px 0;
+}
+
+.nav-links a, .admin-nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+    display: block;
+    transition: background 0.3s;
+}
+
+.nav-links a:hover, .nav-links a.active, .admin-nav-links a:hover, .admin-nav-links a.active {
+    background-color: #1abc9c;
+}
+
+.content, .admin-content {
+    flex: 1;
+    padding: 20px;
+}
+
+.content-header, .admin-header {
+    background-color: #1abc9c;
+    color: white;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+}
+
+.form-section {
+    margin-bottom: 20px;
+}
+
+.form-section input, .admin-section input {
+    padding: 10px;
+    width: calc(100% - 22px);
+    margin: 5px 0;
+}
+
+.form-section button, .admin-section button {
+    padding: 10px;
+    background-color: #1abc9c;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.form-section button:hover, .admin-section button:hover {
+    background-color: #16a085;
+}
+
+.train-section, .admin-section table {
+    margin-top: 20px;
+}
+
+.train-card, table {
+    background-color: white;
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #7f8c8d;
+}
